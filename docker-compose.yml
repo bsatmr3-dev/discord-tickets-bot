@@ -1,0 +1,35 @@
+version: '3.8'
+
+services:
+  bot:
+    build: .
+    container_name: discord-tickets-bot
+    env_file: .env
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+      - ./transcripts:/app/transcripts
+    restart: unless-stopped
+    networks:
+      - tickets-network
+
+  dashboard:
+    build: .
+    container_name: tickets-dashboard
+    command: python -m dashboard.main
+    env_file: .env
+    ports:
+      - "${DASHBOARD_PORT}:${DASHBOARD_PORT}"
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+      - ./dashboard/static/uploads:/app/dashboard/static/uploads
+    depends_on:
+      - bot
+    restart: unless-stopped
+    networks:
+      - tickets-network
+
+networks:
+  tickets-network:
+    driver: bridge
